@@ -44,7 +44,7 @@ export class CreatePaymentHandler implements ICommandHandler<
   async execute(command: CreatePaymentCommand): Promise<CreatePaymentResponse> {
     const orderId = new UniqueId(command.orderId);
     const existing = await this.paymentRepository.findByOrderId(orderId);
-    if (existing?.isSucceeded) {
+    if (existing?.isSucceeded()) {
       throw new ApplicationException(
         `Order with ID ${command.orderId} has already been paid`,
         ApplicationExceptionType.CONFLICT_ERROR,

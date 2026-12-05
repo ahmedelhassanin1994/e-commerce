@@ -7,6 +7,7 @@ import { ProductModule } from './product/product.module.js';
 import { CustomersModule } from './customers/customers.module.js';
 import { OrderModule } from './order/order.module.js';
 import { PaymentModule } from './payment/payment.module.js';
+import { LoggingModule } from './shared/infrastructure/logging/ogging.module.js';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { PaymentModule } from './payment/payment.module.js';
     PaymentModule,
     MongoModule,
     DrizzleModule,
+    LoggingModule,
   ],
   controllers: [],
   providers: [],

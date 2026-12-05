@@ -41,6 +41,7 @@ export class Payment extends AggregateRoot {
     }
 
     const now = new Date();
+
     return new Payment({
       id: new PaymentId(),
       orderId,
@@ -65,24 +66,9 @@ export class Payment extends AggregateRoot {
       ),
     );
   }
+
   static reconstitute(props: PaymentProps): Payment {
     return new Payment(props);
-  }
-
-  transitionToSucceeded() {
-    if (!this.isProcessing()) {
-      throw new DomainException(
-        `Cannot transition to succeeded from ${this._status.getValue()} only from processing status`,
-      );
-    }
-    return PaymentStatus.succeeded();
-  }
-
-  isProcessing(): boolean {
-    return this._status.isProcessing();
-  }
-  isSucceeded(): boolean {
-    return this._status.isSucceeded();
   }
 
   startCheckout() {
@@ -93,6 +79,10 @@ export class Payment extends AggregateRoot {
     }
     this._status = PaymentStatus.processing();
     this._updatedAt = new Date();
+  }
+
+  isSucceeded(): boolean {
+    return this._status.isSucceeded();
   }
 
   get id(): PaymentId {

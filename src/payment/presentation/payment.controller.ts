@@ -42,8 +42,13 @@ export class PaymentController {
     this.logger.log(`Got Stripe webhook event: ${event.type}`);
 
     switch (event.type) {
-      case 'checkout.session.completed': {
+      case 'checkout.session.completed':
+      case 'checkout.session.async_payment_succeeded': {
         const session = event.data.object;
+        if (session.payment_status !== 'paid') {
+          break;
+        }
+
         const paymentId = session.metadata?.paymentId;
         const gatewayTransactionId =
           typeof session.payment_intent === 'string'

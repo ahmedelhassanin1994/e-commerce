@@ -50,6 +50,13 @@ application and its databases in containers instead, start Docker and run:
 docker compose up --build
 ```
 
+The root `.env` must define `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
+`STRIPE_SUCCESS_URL`, and `STRIPE_CANCEL_URL` for the payment service. Set the
+success and cancel URLs to the frontend routes users should return to after
+checkout. For local webhook testing, set `STRIPE_WEBHOOK_SECRET` to the signing
+secret printed by `stripe listen` for the active listener. Treat it as a secret
+and do not commit it.
+
 The containerized app sends email to the local Mailpit service instead of an
 external SMTP server. View captured messages at `http://localhost:8025`.
 

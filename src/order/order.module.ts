@@ -13,6 +13,7 @@ import { CustomersModule } from '../customers/customers.module.js';
 import { ProductModule } from '../product/product.module.js';
 import { EventHandlers } from './application/events/index.js';
 import { QueryHandlers } from './application/querys/handlers/index.js';
+import { OrderFulfillmentSaga } from './application/sagas/order-fulfillment.saga.js';
 
 @Module({
   imports: [CqrsModule, CustomersModule, ProductModule],
@@ -21,6 +22,7 @@ import { QueryHandlers } from './application/querys/handlers/index.js';
     ...CommandHandlers,
     ...EventHandlers,
     ...QueryHandlers,
+    OrderFulfillmentSaga,
     {
       provide: ORDER_REPOSITORY,
       useClass: DrizzleOrderRepository,
@@ -34,6 +36,6 @@ import { QueryHandlers } from './application/querys/handlers/index.js';
       useClass: ProductAdapter,
     },
   ],
-  exports: [],
+  exports: [ORDER_REPOSITORY],
 })
 export class OrderModule {}

@@ -11,7 +11,12 @@ async function bootstrap() {
     rawBody: true,
     bufferLogs: true,
   });
+  app.enableCors({
+    origin: true,
+    exposedHeaders: ['X-Request-Id'],
+  });
   const logger = app.get(Logger);
+
   app.useLogger(logger);
 
   app.useGlobalPipes(
@@ -25,6 +30,7 @@ async function bootstrap() {
     new ApplicationExceptionFilter(),
     new DomainExceptionFilter(),
   );
+  app.enableShutdownHooks();
   const swaggerConfig = new DocumentBuilder()
     .setTitle('E-commerce API')
     .setDescription('API documentation for the e-commerce service')

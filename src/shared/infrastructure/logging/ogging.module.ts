@@ -7,9 +7,26 @@ import { createHttpLogData } from './http-log-data.js';
 import { HttpResponseBodyInterceptor } from './http-response-body.interceptor.js';
 
 export function createRequestId(
-  req: Pick<IncomingMessage, 'headers'>,
+  req: Pick<IncomingMessage, 'headers'> & {
+    id?: string | number | object;
+  },
   res: Pick<ServerResponse, 'setHeader'>,
 ): string {
+  const headerId = req.headers['x-request-id'];
+  const existingHeaderId = Array.isArray(headerId) ? headerId[0] : headerId;
+  const existingId =
+    typeof req.id === 'string' && req.id.trim()
+      ? req.id
+      : typeof existingHeaderId === 'string' && existingHeaderId.trim()
+        ? existingHeaderId
+        : undefined;
+
+  if (existingId) {
+    req.headers['x-request-id'] = existingId;
+    res.setHeader('X-Request-Id', existingId);
+    return existingId;
+  }
+
   const requestId = randomUUID();
   req.headers['x-request-id'] = requestId;
   res.setHeader('X-Request-Id', requestId);

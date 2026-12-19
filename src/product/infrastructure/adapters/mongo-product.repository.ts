@@ -35,6 +35,37 @@ export class MongoProductRepository implements ProductRepository {
     throw new Error('Method not implemented.');
   }
 
+  async decreaseStock(id: ProductId, quantity: number): Promise<boolean> {
+    const result = await this.collection.updateOne(
+      { _id: id.getValue(), isActive: true, stock: { $gte: quantity } },
+      [
+        {
+          $set: {
+            stock: { $subtract: ['$stock', quantity] },
+            isActive: {
+              $and: [
+                '$isActive',
+                { $gt: [{ $subtract: ['$stock', quantity] }, 0] },
+              ],
+            },
+            updatedAt: new Date(),
+          },
+        },
+      ],
+    );
+    return result.modifiedCount === 1;
+  }
+
+  async increaseStock(id: ProductId, quantity: number): Promise<void> {
+    await this.collection.updateOne(
+      { _id: id.getValue() },
+      {
+        $inc: { stock: quantity },
+        $set: { isActive: true, updatedAt: new Date() },
+      },
+    );
+  }
+
   private static toPresentation(product: Product): PeoductDocument {
     return {
       _id: product.id.getValue(),

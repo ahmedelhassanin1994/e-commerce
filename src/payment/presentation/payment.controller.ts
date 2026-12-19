@@ -15,6 +15,7 @@ import {
 import { CreatePaymentDto } from './dtos/create-payment.dto.js';
 import { CreatePaymentCommand } from '../application/use-cases/create-payment/create-payment.command.js';
 import { ConfirmPaymentCommand } from '../application/use-cases/confirm-payment/confirm-payment.command.js';
+import { Stripe } from 'stripe';
 
 @Controller('payments')
 export class PaymentController {
@@ -71,6 +72,17 @@ export class PaymentController {
             new ConfirmPaymentCommand(paymentId, paymentIntent.id),
           );
         }
+        break;
+      }
+      case 'refund.updated': {
+        const refund = event.data.object as Stripe.Refund;
+
+        break;
+      }
+
+      case 'charge.refunded': {
+        const charge = event.data.object as Stripe.Charge;
+
         break;
       }
       default:

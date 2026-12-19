@@ -18,4 +18,18 @@ export class ProductAdapter implements ProductPort {
     );
     return product != null;
   }
+
+  decreaseStock(productId: string, quantity: number): Promise<boolean> {
+    return this.productRepository.decreaseStock(
+      new ProductId(productId),
+      quantity,
+    );
+  }
+
+  increaseStock(productId: string, quantity: number): Promise<void> {
+    return this.productRepository.increaseStock(
+      new ProductId(productId),
+      quantity,
+    );
+  }
 }

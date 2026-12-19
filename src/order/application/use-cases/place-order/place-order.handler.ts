@@ -37,6 +37,8 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand> {
       );
     }
 
+    const requestedQuantities = new Map<string, number>();
+
     for (const item of command.items) {
       const productExists = await this.ProductPort.exists(item.productId);
       if (!productExists) {
@@ -45,7 +47,13 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand> {
           ApplicationExceptionType.NOT_FOUND_ERROR,
         );
       }
+
+      requestedQuantities.set(
+        item.productId,
+        (requestedQuantities.get(item.productId) ?? 0) + item.quantity,
+      );
     }
+
     const items = command.items.map((item) =>
       OrderItem.create(
         item.productId,
@@ -70,7 +78,32 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrderCommand> {
       Order.place(command.customerId, items, shippingAddress),
     );
 
-    await this.orderRepository.save(order);
+    const reservedStock: Array<{ productId: string; quantity: number }> = [];
+    try {
+      for (const [productId, quantity] of requestedQuantities) {
+        const reserved = await this.ProductPort.decreaseStock(
+          productId,
+          quantity,
+        );
+        if (!reserved) {
+          throw new ApplicationException(
+            `Insufficient stock for product ${productId}`,
+            ApplicationExceptionType.CONFLICT_ERROR,
+          );
+        }
+        reservedStock.push({ productId, quantity });
+      }
+
+      await this.orderRepository.save(order);
+    } catch (error) {
+      for (const reservation of reservedStock.reverse()) {
+        await this.ProductPort.increaseStock(
+          reservation.productId,
+          reservation.quantity,
+        );
+      }
+      throw error;
+    }
 
     order.commit();
   }

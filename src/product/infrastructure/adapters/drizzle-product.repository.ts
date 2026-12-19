@@ -8,7 +8,7 @@ import {
 import { DRIZZLE } from '../../../shared/infrastructure/database/postgres/drizzle.providor.js';
 import type { DrizzleDb } from '../../../shared/infrastructure/database/postgres/drizzle.providor.js';
 import { Money } from '../../../shared/domain/value-objects/money.vo.js';
-import { and, eq, gte, lte, SQL } from 'drizzle-orm';
+import { and, eq, gte, lte, SQL, sql } from 'drizzle-orm';
 import { ProductId } from '../../domain/value-objects/product-id.vo.js';
 import { Sku } from '../../domain/value-objects/sku.vo.js';
 
@@ -136,6 +136,34 @@ export class DrizzleProductRepository implements ProductRepository {
 
   async update(product: Product): Promise<void> {
     // Implementation for updating an existing product
+  }
+
+  async decreaseStock(id: ProductId, quantity: number): Promise<boolean> {
+    const updated = await this.db
+      .update(products)
+      .set({
+        stockQuantity: sql`${products.stockQuantity} - ${quantity}`,
+        isActive: sql<boolean>`${products.isActive} AND ${products.stockQuantity} - ${quantity} > 0`,
+      })
+      .where(
+        and(
+          eq(products.id, id.getValue()),
+          eq(products.isActive, true),
+          gte(products.stockQuantity, quantity),
+        ),
+      )
+      .returning({ id: products.id });
+    return updated.length > 0;
+  }
+
+  async increaseStock(id: ProductId, quantity: number): Promise<void> {
+    await this.db
+      .update(products)
+      .set({
+        stockQuantity: sql`${products.stockQuantity} + ${quantity}`,
+        isActive: true,
+      })
+      .where(eq(products.id, id.getValue()));
   }
 
   async delete(id: ProductId): Promise<void> {

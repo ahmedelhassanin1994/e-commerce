@@ -27,6 +27,20 @@ describe('Product', () => {
     expect(product.updatedAt).toBeInstanceOf(Date);
   });
 
+  it('creates zero-stock products as inactive', () => {
+    const product = Product.create(
+      'Mechanical Keyboard',
+      'A durable keyboard for daily use.',
+      'KEYBOARD01',
+      89.99,
+      'USD',
+      0,
+    );
+
+    expect(product.stock).toBe(0);
+    expect(product.isActive).toBe(false);
+  });
+
   it.each([
     ['', 'A durable keyboard for daily use.', 12],
     ['Keyboard', 'Too short', 12],

@@ -24,6 +24,8 @@ function createProductRepository(): ProductRepository {
     findById: vi.fn(async (_id: ProductId): Promise<Product | null> => null),
     create: vi.fn(async (_product: Product) => {}),
     update: vi.fn(async (_product: Product) => {}),
+    decreaseStock: vi.fn(async (_id: ProductId, _quantity: number) => true),
+    increaseStock: vi.fn(async (_id: ProductId, _quantity: number) => {}),
     delete: vi.fn(async (_id: ProductId) => {}),
   };
 }

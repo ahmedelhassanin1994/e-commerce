@@ -3,7 +3,7 @@ import { OrderDeliveredEvent } from '../../domain/events/order-delivered.event.j
 import {
   NOTIFICATION_SERVICE,
   NotificationPort,
-} from '../../../customers/application/ports/notification.ports.js';
+} from '../../../users/application/ports/notification.ports.js';
 import { OrderShippedEvent } from '../../domain/events/order_shiped.event.js';
 import { Inject } from '@nestjs/common';
 

@@ -4,7 +4,7 @@ import { OrderPlacedEvent } from '../../domain/events/order-placed.event.js';
 import {
   NOTIFICATION_SERVICE,
   NotificationPort,
-} from '../../../customers/application/ports/notification.ports.js';
+} from '../../../users/application/ports/notification.ports.js';
 
 @EventsHandler(OrderPlacedEvent)
 export class OrderPlacedHandler implements IEventHandler<OrderPlacedEvent> {

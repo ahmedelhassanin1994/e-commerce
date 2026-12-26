@@ -1,15 +1,14 @@
-import { pgTable } from "drizzle-orm/pg-core/table";
-import { boolean, integer, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { pgTable } from 'drizzle-orm/pg-core/table';
+import { timestamp, uuid } from 'drizzle-orm/pg-core';
+import { users } from './users.schema.js';
 
-export const  customers= pgTable("customers", {
-    id: uuid("id").primaryKey(),    
-    email: varchar("email", { length: 255 }).notNull().unique(),
-    firstName: varchar("firstName", { length: 100 }).notNull(),
-    lastName: varchar("lastName", { length: 100 }).notNull(),
-    phone: varchar("phone", { length: 20 }),
-    isActive: boolean("is_active").notNull().default(true),
-    password: varchar("password", { length: 100 }),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
-    updatedAt: timestamp("updated_at").notNull().defaultNow(),
-        
+export const customers = pgTable('customers', {
+  id: uuid('id').primaryKey().defaultRandom(),
+
+  userId: uuid('user_id')
+    .notNull()
+    .unique()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });

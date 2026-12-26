@@ -3,7 +3,7 @@ import { OrderCancelledEvent } from '../../domain/events/order-cancelled.event.j
 import {
   NOTIFICATION_SERVICE,
   NotificationPort,
-} from '../../../customers/application/ports/notification.ports.js';
+} from '../../../users/application/ports/notification.ports.js';
 import { Inject } from '@nestjs/common';
 
 @EventsHandler(OrderCancelledEvent)
